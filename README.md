@@ -1,10 +1,6 @@
 # Critical Care console
 
-A browser interface for the COMP1002 assignment *Critical care optimisation for
-hospital efficiency*. The four modules are unchanged in substance — the graph,
-the hash table, the max-heap and the sorting algorithms are still the ones in
-`engine/`, and they are what actually runs when a button is pressed. What has
-gone is the `input()` menus and the matplotlib windows.
+A browser-based interface for a Critical Care Optimisation application, designed to support hospital efficiency. The application implements key data structures and algorithms, including hash tables, max-heaps, graph structures and sorting algorithms, to support its core functionality. These components are integrated into the application and executed when users interact with the browser interface, providing a more accessible and interactive experience.
 
 ## Running it
 
