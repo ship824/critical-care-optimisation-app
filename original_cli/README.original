@@ -1,0 +1,57 @@
+## Synopsis
+Data Structures and Algorithms COMP1002 Assignment
+Title of assignment: Critical care optimisation for hospital efficiency
+
+## Contents
+
+- README - readme file for assignment
+
+My functions
+=============
+- my_functions.py - Contains my own functions which are substitutes for Python's built-in functions
+- testmy_functions.py - Contains test code for functions in my_functions.py
+
+Module 1
+=========
+- module1.py: contains Graph class and essential methods
+- test_module1.py: Contains test code for module1.py
+- interact_with_module1.py: Provides an interactive menu for dynamic insertion within graph produced by matplotlib
+
+Module 2
+==========
+- Module2_Patient.py: Contains patient class for displaying patient details
+- test_module2_Patient.py: Contains code to test functions in module2_Patient.py
+- module2_HashTable.py: Contains HashTable class
+- test_module2_HashTable.py: Contains code to test functions in module2_HashTable.py
+- module2_read_csv.py: Implements functions to read and save csv file, named patients.csv, and display the details in hash table
+- module2_test_read_csv.py: Contains code to test functions in module2_read_csv.py
+- patients.csv: My own csv file containing details of 20 patients
+- module2_output.csv: Updated patients.csv file after running module2_test_read_csv.py. Changes were saved to this file to avoid overwriting the original file contents of patients.csv
+- interact_with_module2.py: Provides an interactive menu supporting dynamic patient detail insertion, deletion, lookup (also determines the time taken to search for a particular patient) and updates
+
+Module 3
+========
+- module3_request_patient.py: Contains request_patient class to display patient details with proper formatting
+- module3_test_request_patient.py: Contains code to test methods in module3_request_patient.py
+- module3_max_heap.py: Contains maximum heap class which implements algorithm for maximum heap
+- module3_test_max_heap.py: Contains code to test methods in module3_max_heap.py
+- interact_with_module3.py: Provides an interactive menu which supports user interaction with heap as well as updating patient details(such as urgency level and treatment times)
+
+Module 4
+=========
+- module4_merge_sort.py: Contains mergesort class which implements algorithm for merge sort
+- test_module4_merge_sort.py: Contains code to test functions in module4_merge_sort.py
+- module4_quic_sort_left.py: Contains code which implements algorithm for quick sort-left pivot strategy
+- module4_quick_sort_median.py: Contains code which implements algorithm for quick sort-median of three pivot strategy
+- module4_quick_sort_random.py: Contains code which implements algorithm for quick sort-random pivot strategy
+- test_module4_quick_sort.py: Test code for the 3 quick sort strategies
+- module4_data.py: Contains code to implement functions to display a comparative table showing the efficiency of sorting algorithms and strategies on varying data sizes
+- interact_with_module4.py: Supports user interaction with the sorting algorithms as the user can choose the seed value and type of sorting algorithm on the command-line itself and view instant results.
+
+## Dependencies
+- matplotlib library used in module 1 for better visualisation of hospital graph
+
+## Version information
+17/10/2025 - DSA assignment
+
+

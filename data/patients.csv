@@ -1,0 +1,21 @@
+PatientID,Name,Age,Department,UrgencyLevel,TreatmentStatus
+1,Tom,65,ICU,1,Critical
+2,Baikey,66,outpatient,2,inactive
+3,Sony,67,Ward 3,3,Admitted
+4,Sunny,68,Ward 4,4,Admitted
+5,Lisa,69,Ward 5,5,Admitted
+6,Lee,20,ICU,1,Critical
+7,Mickey,21,Ward 7,2,Admitted
+8,Mouse,22,Ward 8,3,Admitted
+9,Daisy,23,Ward 9,4,Admitted
+10,Montana,24,Ward 10,5,Admitted
+11,Henry,25,ICU,1,Critical
+12,Shipra,26,Ward 12,2,Admitted
+13,Sawyer,27,Ward 13,3,Admitted
+14,Hai,28,Ward 14,4,Admitted
+15,Alyssa,29,Ward 15,5,Admitted
+16,Misie,30,ICU,1,Critical
+17,Sonia,31,Ward 17,2,Admitted
+18,Sazia,32,Ward 18,3,Admitted
+19,Ampersand,33,Ward 19,4,Admitted
+20,John,34,outpatient,5,inactive

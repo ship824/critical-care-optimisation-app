@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critical Care console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+
+<header class="rail">
+  <div class="rail-brand">
+    <b>Critical Care</b>
+    <span>COMP1002 &#183; hospital efficiency</span>
+  </div>
+  <nav class="rail-nav" role="tablist" aria-label="Modules">
+    <button class="tab" role="tab" data-view="map" aria-selected="true"><i>1</i> Hospital plan</button>
+    <button class="tab" role="tab" data-view="registry" aria-selected="false"><i>2</i> Patient registry</button>
+    <button class="tab" role="tab" data-view="triage" aria-selected="false"><i>3</i> Triage queue</button>
+    <button class="tab" role="tab" data-view="bench" aria-selected="false"><i>4</i> Sort benchmark</button>
+  </nav>
+  <div class="rail-end">
+    <button id="reload-all">Reload patients.csv</button>
+  </div>
+</header>
+
+<main class="console">
+
+  <!-- ===================== module 1 ===================== -->
+  <section class="view is-active" id="view-map" role="tabpanel" aria-label="Hospital plan">
+    <div class="stage">
+      <div class="stage-head">
+        <h1>Hospital plan</h1>
+        <p>Departments and the corridors between them, held in an adjacency list. Drag a department to tidy the plan.</p>
+      </div>
+
+      <dl class="readouts" id="map-readouts"></dl>
+
+      <div class="plan-wrap">
+        <svg class="plan" id="plan" viewBox="0 0 900 460" role="img" aria-label="Plan of hospital departments and corridors"></svg>
+        <div class="plan-note">
+          <span><b>Numbers on corridors</b> are walking minutes</span>
+          <span><b>Dashed outline</b> means no corridors yet</span>
+          <span><b>Thick teal line</b> is the current route</span>
+        </div>
+      </div>
+
+      <div id="map-result"></div>
+    </div>
+
+    <aside class="panel">
+      <div class="group">
+        <h2>Find a route</h2>
+        <div class="row">
+          <div class="field">
+            <label for="route-from">From</label>
+            <select id="route-from"></select>
+          </div>
+          <div class="field">
+            <label for="route-to">To</label>
+            <select id="route-to"></select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="primary" id="btn-route">Find route</button>
+        </div>
+        <p class="say" id="say-route"></p>
+        <p class="hint">Dijkstra's algorithm, from module 1.</p>
+      </div>
+
+      <div class="group">
+        <h2>Inspect the layout</h2>
+        <div class="field">
+          <label for="bfs-start">Reachability from</label>
+          <select id="bfs-start"></select>
+        </div>
+        <div class="btn-row">
+          <button id="btn-bfs">Show levels</button>
+          <button id="btn-dfs">Find corridor loops</button>
+          <button id="btn-adj">Print adjacency list</button>
+        </div>
+        <p class="say" id="say-inspect"></p>
+      </div>
+
+      <div class="group">
+        <h2>Add a department</h2>
+        <div class="field">
+          <label for="dept-name">Name</label>
+          <input id="dept-name" type="text" placeholder="dialysis" autocomplete="off">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="dept-x">Across</label>
+            <input id="dept-x" type="number" value="7" step="1">
+          </div>
+          <div class="field">
+            <label for="dept-y">Down</label>
+            <input id="dept-y" type="number" value="3" step="1">
+          </div>
+        </div>
+        <div class="btn-row"><button id="btn-add-dept">Add department</button></div>
+        <p class="say" id="say-dept"></p>
+      </div>
+
+      <div class="group">
+        <h2>Add a corridor</h2>
+        <div class="row">
+          <div class="field">
+            <label for="cor-u">From</label>
+            <select id="cor-u"></select>
+          </div>
+          <div class="field">
+            <label for="cor-v">To</label>
+            <select id="cor-v"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cor-w">Walking minutes</label>
+          <input id="cor-w" type="number" value="4" min="1" step="1">
+        </div>
+        <div class="btn-row"><button id="btn-add-cor">Add corridor</button></div>
+        <p class="say" id="say-cor"></p>
+      </div>
+
+      <div class="group">
+        <h2>Start over</h2>
+        <div class="btn-row"><button id="btn-reset-map">Restore default layout</button></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ===================== module 2 ===================== -->
+  <section class="view" id="view-registry" role="tabpanel" aria-label="Patient registry">
+    <div class="stage">
+      <div class="stage-head">
+        <h1>Patient registry</h1>
+        <p>Every patient sits in the bucket their ID hashes to. Patients that collide form a chain in the same bucket.</p>
+      </div>
+
+      <div class="meter" id="load-meter"></div>
+      <dl class="readouts" id="registry-readouts"></dl>
+      <div class="buckets" id="buckets"></div>
+      <ul class="urgency-key">
+        <li><i></i> 1 critical</li>
+        <li><i></i> 2 urgent</li>
+        <li><i></i> 3 standard</li>
+        <li><i></i> 4 improving</li>
+        <li><i></i> 5 recovering</li>
+      </ul>
+    </div>
+
+    <aside class="panel">
+      <div class="group">
+        <h2>Find a patient</h2>
+        <div class="row">
+          <div class="field">
+            <label for="find-id">Patient ID</label>
+            <input id="find-id" type="number" min="1" step="1" value="7">
+          </div>
+        </div>
+        <div class="btn-row"><button class="primary" id="btn-find">Find patient</button></div>
+        <p class="say" id="say-find"></p>
+        <div id="find-card"></div>
+      </div>
+
+      <div class="group">
+        <h2>Admit a patient</h2>
+        <div class="row">
+          <div class="field">
+            <label for="new-id">ID</label>
+            <input id="new-id" type="number" min="1" step="1" value="21">
+          </div>
+          <div class="field">
+            <label for="new-age">Age</label>
+            <input id="new-age" type="number" min="0" max="110" step="1" value="48">
+          </div>
+        </div>
+        <div class="field">
+          <label for="new-name">Name</label>
+          <input id="new-name" type="text" autocomplete="off" placeholder="Ravi">
+        </div>
+        <div class="field">
+          <label for="new-dept">Department</label>
+          <input id="new-dept" type="text" autocomplete="off" placeholder="ICU">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="new-urgency">Urgency</label>
+            <select id="new-urgency">
+              <option value="1">1 critical</option>
+              <option value="2">2 urgent</option>
+              <option value="3" selected>3 standard</option>
+              <option value="4">4 improving</option>
+              <option value="5">5 recovering</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="new-status">Status</label>
+            <select id="new-status">
+              <option>Critical</option>
+              <option selected>Admitted</option>
+              <option>Inactive</option>
+              <option>Discharged</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row"><button id="btn-admit">Admit patient</button></div>
+        <p class="say" id="say-admit"></p>
+      </div>
+
+      <div class="group">
+        <h2>Change a record</h2>
+        <div class="row">
+          <div class="field">
+            <label for="chg-id">Patient ID</label>
+            <input id="chg-id" type="number" min="1" step="1" value="3">
+          </div>
+          <div class="field">
+            <label for="chg-status">New status</label>
+            <select id="chg-status">
+              <option>Critical</option>
+              <option selected>Admitted</option>
+              <option>Inactive</option>
+              <option>Discharged</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-status">Update status</button>
+          <button id="btn-remove">Remove patient</button>
+        </div>
+        <p class="say" id="say-change"></p>
+      </div>
+
+      <div class="group">
+        <h2>Save a copy</h2>
+        <div class="btn-row">
+          <button id="btn-export">Download CSV</button>
+          <button id="btn-reload">Reload from file</button>
+        </div>
+        <p class="hint">Writes through module 2's save_csv, so patients.csv is never overwritten.</p>
+        <p class="say" id="say-export"></p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ===================== module 3 ===================== -->
+  <section class="view" id="view-triage" role="tabpanel" aria-label="Triage queue">
+    <div class="stage">
+      <div class="stage-head">
+        <h1>Triage queue</h1>
+        <p>A max-heap keeps the highest-priority case at the root. Each slot's children sit at 2i+1 and 2i+2.</p>
+      </div>
+
+      <dl class="readouts" id="triage-readouts"></dl>
+      <div id="heap-area"></div>
+      <div id="order-area"></div>
+    </div>
+
+    <aside class="panel">
+      <div class="group">
+        <h2>Priority</h2>
+        <p class="formula">priority = (6 &minus; <b>urgency</b>) + 1000 &divide; <b>minutes</b></p>
+        <p class="hint">A lower urgency number and a shorter treatment both raise priority. Only critical and admitted patients can be queued.</p>
+      </div>
+
+      <div class="group">
+        <h2>Fill the queue</h2>
+        <div class="btn-row">
+          <button class="primary" id="btn-build">Load from registry</button>
+          <button id="btn-clear">Empty queue</button>
+        </div>
+        <p class="hint">Loads the first ten patients with the treatment times from module 3.</p>
+        <p class="say" id="say-build"></p>
+      </div>
+
+      <div class="group">
+        <h2>Queue one patient</h2>
+        <div class="row">
+          <div class="field">
+            <label for="q-id">Patient ID</label>
+            <input id="q-id" type="number" min="1" step="1" value="11">
+          </div>
+          <div class="field">
+            <label for="q-time">Minutes</label>
+            <input id="q-time" type="number" min="1" step="1" value="25">
+          </div>
+        </div>
+        <div class="btn-row"><button id="btn-queue">Add to queue</button></div>
+        <p class="say" id="say-queue"></p>
+      </div>
+
+      <div class="group">
+        <h2>Reassess a patient</h2>
+        <div class="field">
+          <label for="up-id">Patient ID</label>
+          <input id="up-id" type="number" min="1" step="1" value="5">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="up-urgency">Urgency</label>
+            <select id="up-urgency">
+              <option value="1">1 critical</option>
+              <option value="2">2 urgent</option>
+              <option value="3">3 standard</option>
+              <option value="4">4 improving</option>
+              <option value="5">5 recovering</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="up-time">Minutes</label>
+            <input id="up-time" type="number" min="1" step="1" value="20">
+          </div>
+        </div>
+        <div class="btn-row"><button id="btn-update">Apply reassessment</button></div>
+        <p class="hint">Updates the hash table, then rebuilds the patient's place in the heap.</p>
+        <p class="say" id="say-update"></p>
+      </div>
+
+      <div class="group">
+        <h2>Treat</h2>
+        <div class="btn-row">
+          <button id="btn-extract">Treat next patient</button>
+          <button id="btn-walk">Show treatment order</button>
+        </div>
+        <p class="say" id="say-treat"></p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ===================== module 4 ===================== -->
+  <section class="view" id="view-bench" role="tabpanel" aria-label="Sort benchmark">
+    <div class="stage">
+      <div class="stage-head">
+        <h1>Sort benchmark</h1>
+        <p>The same generated data sorted by each algorithm. A seed makes every run repeatable.</p>
+      </div>
+
+      <div id="bench-area">
+        <div class="empty">
+          <b>No results yet</b>
+          Choose data sizes and algorithms, then run the benchmark.
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="group">
+        <h2>Data</h2>
+        <div class="field">
+          <label for="bench-seed">Seed</label>
+          <input id="bench-seed" type="number" min="0" step="1" value="42">
+        </div>
+        <div class="field">
+          <label>Sizes</label>
+          <div class="checks" id="bench-sizes"></div>
+        </div>
+        <p class="hint">Each size is generated three ways: random, nearly sorted, and the reverse of nearly sorted.</p>
+      </div>
+
+      <div class="group">
+        <h2>Algorithms</h2>
+        <div class="checks" id="bench-algos"></div>
+      </div>
+
+      <div class="group">
+        <h2>Run</h2>
+        <div class="btn-row"><button class="primary" id="btn-bench">Run benchmark</button></div>
+        <p class="say" id="say-bench"></p>
+      </div>
+    </aside>
+  </section>
+
+</main>
+
+<footer class="trace" id="trace" data-open="false">
+  <button class="trace-bar" id="trace-toggle" aria-expanded="false" aria-controls="trace-body">
+    <span class="caret">+</span>
+    <span>Algorithm trace</span>
+    <span class="src" id="trace-src"></span>
+  </button>
+  <pre class="trace-body" id="trace-body"></pre>
+</footer>
+
+<div class="tooltip" id="tooltip" role="status"></div>
+
+<script src="/static/app.js"></script>
+<script src="/static/view-map.js"></script>
+<script src="/static/view-registry.js"></script>
+<script src="/static/view-triage.js"></script>
+<script src="/static/view-bench.js"></script>
+<script>CC.start();</script>
+</body>
+</html>
